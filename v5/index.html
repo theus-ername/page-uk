@@ -1,0 +1,19 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Page privée</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080e13;color:#d9e8ef;font:16px system-ui,sans-serif}</style><p id="etat">Chargement…</p><script>
+addEventListener("hashchange", () => location.reload());
+(async () => {
+  const say = (text) => (document.getElementById("etat").textContent = text);
+  try {
+    const text = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+    if (!text) return say("Page privée : il faut le lien complet.");
+    const key = await crypto.subtle.importKey("raw", Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
+    const answer = await fetch("2b93aab38cd41c70.bin");
+    if (!answer.ok) return say("Fichier introuvable, réessayer dans une minute.");
+    const data = new Uint8Array(await answer.arrayBuffer());
+    let plain;
+    try { plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.subarray(0, 12) }, key, data.subarray(12)); }
+    catch { return say("Page privée : ce lien n’est pas le bon."); }
+    const html = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    document.open(); document.write(html); document.close();
+  } catch (error) { say("Page privée : lien incomplet ou navigateur trop ancien."); }
+})();
+</script>

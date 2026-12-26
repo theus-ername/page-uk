@@ -6,7 +6,7 @@ addEventListener("hashchange", () => location.reload());
     const text = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
     if (!text) return say("Page privée : il faut le lien complet.");
     const key = await crypto.subtle.importKey("raw", Uint8Array.from(atob(text), (c) => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
-    const answer = await fetch("252889612f8a4982.bin");
+    const answer = await fetch("d9d9743fb69e8071.bin");
     if (!answer.ok) return say("Fichier introuvable, réessayer dans une minute.");
     const data = new Uint8Array(await answer.arrayBuffer());
     let plain;
